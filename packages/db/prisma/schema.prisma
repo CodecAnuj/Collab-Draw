@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       Int             @id @default(autoincrement())
+  name     String
+  email    String
+  ceatedAt DateTime        @default(now())
+  rooms    RoomMember[] // relation added
+  message  Message[]
+  strokes  DrawingStroke[]
+}
+
+model Room {
+  id       Int             @id @default(autoincrement())
+  name     String
+  ceatedAt DateTime        @default(now())
+  members  RoomMember[] // relation added
+  message  Message[]
+  strokes  DrawingStroke[]
+}
+
+model RoomMember {
+  id     Int    @id @default(autoincrement())
+  userId Int
+  roomId Int
+  role   String @default("member")
+
+  user User @relation(fields: [userId], references: [id])
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@unique([userId, roomId])
+}
+
+model Message {
+  id       Int      @id @default(autoincrement())
+  content  String
+  ceatedAt DateTime @default(now())
+  userId   Int
+  roomId   Int
+
+  user User @relation(fields: [userId], references: [id])
+  room Room @relation(fields: [roomId], references: [id])
+}
+
+model DrawingStroke {
+  id       Int      @id @default(autoincrement())
+  data     Json // coordinates, color, thickness etc.
+  ceatedAt DateTime @default(now())
+  userId   Int
+  roomId   Int
+
+  user User @relation(fields: [userId], references: [id])
+  room Room @relation(fields: [roomId], references: [id])
+}
